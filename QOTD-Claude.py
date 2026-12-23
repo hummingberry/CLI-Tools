@@ -34,78 +34,78 @@ def load_quotes():
 
 
 # save quotes
-def save_quotes(koots):
+def save_quotes(quotes):
     with open(FILENAME, "w", encoding="utf-8") as f:       # CHANGED: utf-8 + readable file
-        json.dump(koots, f, ensure_ascii=False, indent=2)
+        json.dump(quotes, f, ensure_ascii=False, indent=2)
 
 
 # add
 # CHANGED: quote can now be passed in (for the CLI); if not, it asks you like before
-def add_quote(koots, quote=None):
+def add_quote(quotes, quote=None):
     if quote is None:
         quote = input("Enter New Quote: ")
     quote = quote.strip()
 
     if quote:
-        koots.append({"quote": quote})
-        save_quotes(koots)
+        quotes.append({"quote": quote})
+        save_quotes(quotes)
         print(f"Quote \"{quote}\" is Added")
     else:
         print("Quote cannot be Empty!")
 
 
 # randomizer
-def ran_quote(koots):
-    if not koots:
+def ran_quote(quotes):
+    if not quotes:
         print("QOTD is Empty!")
         return
-    quote = random.choice(koots)
+    quote = random.choice(quotes)
     print(f"Random quote: {quote['quote']}")                # CHANGED: no extra period
     return quote
 
 
 # NEW: same quote all day, a different one tomorrow
-def daily_quote(koots):
-    if not koots:
+def daily_quote(quotes):
+    if not quotes:
         print("QOTD is Empty!")
         return
     rng = random.Random(date.today().isoformat())  # own generator, seeded with e.g. "2026-11-30"
-    quote = rng.choice(koots)
+    quote = rng.choice(quotes)
     print(f"Quote of the day: {quote['quote']}")
     return quote
 
 
 # view
-def view_quotes(koots):
-    if not koots:
+def view_quotes(quotes):
+    if not quotes:
         print("QOTD is Empty!")
         return
     print("Your Quotes: ")
-    for i, q in enumerate(koots, start=1):
+    for i, q in enumerate(quotes, start=1):
         print(f"{i}- {q['quote']}")                          # CHANGED: indentation fixed
 
 
 # removing
 # CHANGED: num and yes can be passed in (for the CLI)
-def remove_quotes(koots, num=None, yes=False):
-    if not koots:
+def remove_quotes(quotes, num=None, yes=False):
+    if not quotes:
         print("QOTD is Empty!")
         return
     if num is None:                      # interactive mode: show list and ask
-        view_quotes(koots)
+        view_quotes(quotes)
         try:
             num = int(input("Enter Quote Number to Remove: "))
         except ValueError:
             print("Please enter a valid Number!")
             return
-    if 1 <= num <= len(koots):
+    if 1 <= num <= len(quotes):
         if yes:
             confirm = 'y'
         else:
-            confirm = input(f"Remove \"{koots[num-1]['quote']}\"? (y/n): ").lower().strip()
+            confirm = input(f"Remove \"{quotes[num-1]['quote']}\"? (y/n): ").lower().strip()
         if confirm == 'y':
-            removed = koots.pop(num - 1)
-            save_quotes(koots)
+            removed = quotes.pop(num - 1)
+            save_quotes(quotes)
             print(f"Removed: {removed['quote']}")
         else:
             print("Cancelled")
@@ -115,19 +115,19 @@ def remove_quotes(koots, num=None, yes=False):
 
 # remove all
 # CHANGED: yes=True skips the question (for the CLI --yes flag)
-def remove_all_quotes(koots, yes=False):
-    if not koots:
+def remove_all_quotes(quotes, yes=False):
+    if not quotes:
         print("QOTD is Empty!")
         return
     if yes:
         confirm = 'y'
     else:
-        confirm = input(f"This will delete all {len(koots)} quotes. Type 'y' to confirm: ").lower().strip()
+        confirm = input(f"This will delete all {len(quotes)} quotes. Type 'y' to confirm: ").lower().strip()
     if confirm == 'y':
         if os.path.exists(FILENAME):
             shutil.copy(FILENAME, BACKUP)                    # CHANGED: uses BACKUP path
-        koots.clear()
-        save_quotes(koots)
+        quotes.clear()
+        save_quotes(quotes)
         print("All quotes deleted. A backup was saved to quotes_backup.json.")
     else:
         print("Cancelled.")
@@ -135,24 +135,24 @@ def remove_all_quotes(koots, yes=False):
 
 # edit
 # CHANGED: num and new_text can be passed in (for the CLI)
-def edit_q(koots, num=None, new_text=None):
-    if not koots:
+def edit_q(quotes, num=None, new_text=None):
+    if not quotes:
         print("QOTD is Empty!")
         return
     if num is None:
-        view_quotes(koots)
+        view_quotes(quotes)
         try:
             num = int(input("Enter Quote Number to Edit: "))    # CHANGED: said "Remove" before
         except ValueError:
             print("Please enter a valid Number!")
             return
-    if 1 <= num <= len(koots):
+    if 1 <= num <= len(quotes):
         if new_text is None:
             new_text = input("Edit Quote: ")
         new_text = new_text.strip()
         if new_text:
-            koots[num - 1]["quote"] = new_text
-            save_quotes(koots)
+            quotes[num - 1]["quote"] = new_text
+            save_quotes(quotes)
             print(f"Quote {num} updated to: {new_text}")     # CHANGED: typo fixed
         else:
             print("Quote can't be Empty!")
@@ -170,7 +170,7 @@ def enter():
 
 
 # CHANGED: your old main() loop, now named menu() and receiving the quotes list
-def menu(koots):
+def menu(quotes):
     while True:
         enter()
         choice = input(
@@ -178,19 +178,19 @@ def menu(koots):
         ).lower().strip()
 
         if choice == 'a':
-            add_quote(koots)
+            add_quote(quotes)
         elif choice == 'p':
-            ran_quote(koots)
+            ran_quote(quotes)
         elif choice == 't':                                  # NEW
-            daily_quote(koots)
+            daily_quote(quotes)
         elif choice == 'v':
-            view_quotes(koots)
+            view_quotes(quotes)
         elif choice == 'e':
-            edit_q(koots)
+            edit_q(quotes)
         elif choice == 'rm':
-            remove_quotes(koots)
+            remove_quotes(quotes)
         elif choice == 'x':
-            remove_all_quotes(koots)
+            remove_all_quotes(quotes)
         elif choice == 'q':                                  # CHANGED: was 'k' (Kill)
             print("GoodBye!!")
             break
@@ -230,24 +230,24 @@ def build_parser():
 # CHANGED: main now decides between menu mode and command mode
 def main():
     args = build_parser().parse_args()
-    koots = load_quotes()          # CHANGED: no more global list; it lives here
+    quotes = load_quotes()          # CHANGED: no more global list; it lives here
 
     if args.command is None:
-        menu(koots)                # no command given -> your original menu
+        menu(quotes)                # no command given -> your original menu
     elif args.command == "add":
-        add_quote(koots, " ".join(args.text))
+        add_quote(quotes, " ".join(args.text))
     elif args.command == "today":
-        daily_quote(koots)
+        daily_quote(quotes)
     elif args.command == "pick":
-        ran_quote(koots)
+        ran_quote(quotes)
     elif args.command == "list":
-        view_quotes(koots)
+        view_quotes(quotes)
     elif args.command == "edit":
-        edit_q(koots, args.number, " ".join(args.text))
+        edit_q(quotes, args.number, " ".join(args.text))
     elif args.command == "remove":
-        remove_quotes(koots, args.number, args.yes)
+        remove_quotes(quotes, args.number, args.yes)
     elif args.command == "wipe":
-        remove_all_quotes(koots, args.yes)
+        remove_all_quotes(quotes, args.yes)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,8 @@ import secrets
 import json
 import string 
 import os
-from pathlib import Path 
+from pathlib import Path
+import argparse
 
 password_list = "passwords.json"
 FILENAME = password_list
@@ -33,6 +34,34 @@ def create_password_profile(): # takes input from user to save the passwords mor
     
     password = character_generator(24)
     
-    diction = {"pswd_profile": pswd_profile, "password": password }
-    
-    print(f"saved {password} for {pswd_profile} successfully!") 
+    diction = {"pswd_profile": pswd_profile, "password": password}
+    password_list = read_passwords()
+    while True:
+        if pswd_profile in password_list:
+            warning = input("This profile already exists, create anyway?")
+            if warning.lower() in ('n', 'no', 'x'):
+                break
+            else:
+                password_list.append(diction)
+                save_password(password_list)
+        
+        else:
+            password_list.append(diction)
+            save_password(password_list)
+            
+    print(f"saved {password} for {pswd_profile} successfully!")
+
+def view_passwords(password_list):
+    password_list = read_passwords()
+    if not password_list:
+        print("sheesh... someone needs protection...")
+        
+    while True:
+        print("\n ---Saved Passwords---")
+        for diction in password_list:
+            print(f"{diction['pswd_profile']}: {diction['password']}")
+            
+            
+
+            
+def edit_passwords()
