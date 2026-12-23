@@ -61,7 +61,49 @@ def view_passwords(password_list):
         for diction in password_list:
             print(f"{diction['pswd_profile']}: {diction['password']}")
             
+    submenu(password_list)
+            
             
 
             
-def edit_passwords()
+def submenu(password_list): # this submenu function should have a delete and an edit option for the view menu and indivisually
+    view_passwords()
+    if not password_list:
+        print("Well this is awkward...")
+        return
+    
+    choice = str(input("[D]elete or [E]dit? "))
+    if choice.upper() not in ('D', 'E'):
+        print("Dumbass! Use the right keys!!")
+        return
+    else:
+        if choice.upper() == 'D':
+            delete_password(password_list)
+        elif choice.upper() == 'E':
+            edit_passwords()
+            
+def delete_password(password_list): # the deleting function
+    removed_name = str(input("Who's getting excuted: "))
+    if removed_name not in password_list:
+        print("*rips a hole in spacetime*")
+        return
+    confirm = input(f"Remove {removed_name}? (y/N)")
+    if confirm.lower() == 'y':
+        password_list.pop(removed_name)
+        save_password(password_list)
+        print(f"Bye bye {removed_name}")
+    else:
+        print("Cancelled!")
+        
+def edit_passwords(password_list): # edits existing passwords' profiles
+    view_passwords(password_list)
+    edited_name = str(input("Who's coming cout as trans: "))
+    if edited_name not in password_list:
+        print("woops! too bad")
+    else:
+        new_profile = str(input(f"New Profile (e.i. berrxii@discord.gg): "))
+        password_list[edited_name]["pswd_profile"] = new_profile
+        save_password(password_list)
+        print(f"{edited_name} transitioned to {new_profile}")
+        
+    
